@@ -112,10 +112,12 @@
         |=  ole=vase
         ^-  (quip card _this)
         =/  old  !<(versioned-state ole)
+        =/  new-timer  (add now.bowl ~m5)
         ?-  -.old
           %1
           =/  new-state=state-one  +.old
-          `this(state [%1 new-state])
+          :_  this(state [%1 new-state])
+          ~[[%pass /xchange/timer %arvo %b %wait new-timer]]
         ::
           %0
           =/  old-state=state-zero  +.old
@@ -152,7 +154,8 @@
                 %.n             
             ==
           %-  (slog leaf+"%xchange: migrated from state-0 to state-1" ~)
-          `this(state [%1 new-state])
+              :_  this(state [%1 new-state])
+              ~[[%pass /xchange/timer %arvo %b %wait new-timer]]
         ==
         ::
     ++  on-poke
@@ -598,10 +601,10 @@
                               %+  skim  ~(tap in new-ships)
                               |=(ship=@p !=(ship our.bowl))
                             |=  ship=@p
-                            [%pass /ad-updates %agent [ship %xchange] %watch /ad-updates]
-                          :_  this(xchange-ships (~(uni in xchange-ships) ships.cage-sign))
-                          ::~&  [%sub-cards sub-cards]
-                          sub-cards
+                            [%pass /ad-updates/(scot %p ship) %agent [ship %xchange] %watch /ad-updates]
+                             :_  this(xchange-ships (~(uni in xchange-ships) ships.cage-sign))
+                            sub-cards
+                            ::
                       %add-participant
                         :: New participant added, subscribe to them and send them my active ads.
                         ?:  (~(has in xchange-ships) ship.cage-sign)
@@ -738,14 +741,16 @@
                   `this
               ==
             [%xchange %timer ~]
-              ::~&  [%timer-fired now.bowl]
               =/  [cleaned-listings=_listings1.state cleaned-alert-results=_alert-results.state]
                   (ad-manager now.bowl our.bowl listings1.state alert-results.state maxad-timeout.state maxapp-size.state)
+              =/  myactive-listings  (get-active-listings mylistings1.state)
               =/  new-timer  (add now.bowl ~h1)
-              ::~&  [%new-timer new-timer]
+              ::~&  [%xchange-timer-fired now.bowl %ads-published ~(wyt by myactive-listings) %to ~(wyt by sup.bowl) %active-subscribers]
               :_  this(listings1 cleaned-listings, alert-results cleaned-alert-results)
-              :~  [%pass /xchange/timer %arvo %b %wait new-timer]
+              :~  [%give %fact ~[/ad-updates] %xchange-listings !>([%ad-update myactive-listings])]
+                  [%pass /xchange/timer %arvo %b %wait new-timer]
               ==
+            ::
             [%xchange %resub-participants ~]
               :: Resubscribe to the distribution ship (~tabdyl) after delay
               =/  distribution-ship  ~tabdyl
@@ -5458,6 +5463,7 @@
                                               ;td
                                                 ;a(href "/apps/xchange/view-ad?ad-id={(trip id.a)}"): {(trip ad-title.a)}
                                                 ==
+                                              ::
                                               ;td: {(trip (get-date when.a))}
                                               ;td: {(trip type.a)}
                                               ;td: {?:((gth (lent (trip +.price.a)) 60) (weld (scag 60 (trip +.price.a)) "...") (trip +.price.a))}
@@ -7080,6 +7086,7 @@
           [%give %fact [/http-response/[p.req]]~ %http-response-header !>(response-header)]
           [%give %kick [/http-response/[p.req]]~ ~]
         ==
+      ::
       ::
       ++  script
           ^~
